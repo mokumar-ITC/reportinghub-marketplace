@@ -1,0 +1,14 @@
+﻿# Visual Studio
+.vs/
+
+# Build output (VERY IMPORTANT)
+**/token.json
+**/bin/
+**/obj/
+
+# Logs
+**/Logs/
+
+# App settings & secrets
+appsettings*.json
+.env

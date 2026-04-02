@@ -1,0 +1,165 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#",
+  "handler": "Microsoft.Azure.CreateUIDef",
+  "version": "0.1.2-preview",
+  "parameters": {
+    "basics": [
+      {
+        "name": "webAppName",
+        "type": "Microsoft.Common.TextBox",
+        "label": "Application Name",
+        "defaultValue": "reportingpoc",
+        "toolTip": "Enter a unique name for your Reporting poc instance.",
+        "constraints": {
+          "required": true,
+          "regex": "^[a-zA-Z0-9-]{3,30}$",
+          "validationMessage": "3–30 characters. Letters, numbers, and hyphens only."
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "appServiceSetup",
+        "label": "App Service Setup",
+        "elements": [
+          {
+            "name": "appServiceSku",
+            "type": "Microsoft.Common.DropDown",
+            "label": "App Service Pricing Tier",
+            "defaultValue": "S1",
+            "toolTip": "Select the performance tier for your Reporting poc instance.",
+            "constraints": {
+              "required": true,
+              "allowedValues": [
+                { "label": "Basic (B1) – Dev / Testing", "value": "B1" },
+                { "label": "Standard (S1) – Production", "value": "S1" },
+                { "label": "Premium (P1v2) – High Performance", "value": "P1v2" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "databaseSetup",
+        "label": "Database Setup",
+        "elements": [
+          {
+            "name": "deploySqlDatabase",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "Deploy Azure SQL Database",
+            "defaultValue": true,
+            "toolTip": "If enabled, a new Azure SQL Database will be provisioned."
+          },
+          {
+            "name": "sqlServerName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "SQL Server Name",
+            "defaultValue": "reportingpoc-sql",
+            "visible": "[steps('databaseSetup').deploySqlDatabase]",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "sqlDatabaseName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Database Name",
+            "defaultValue": "ReportingpocDb",
+            "visible": "[steps('databaseSetup').deploySqlDatabase]",
+            "constraints": {
+              "required": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "databaseCredentials",
+        "label": "Database Credentials",
+        "elements": [
+          {
+            "name": "sqlAdminUsername",
+            "type": "Microsoft.Common.TextBox",
+            "label": "SQL Admin Username",
+            "defaultValue": "sqladmin",
+            "visible": "[steps('databaseSetup').deploySqlDatabase]",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "sqlAdminPassword",
+            "type": "Microsoft.Common.PasswordBox",
+            "label": "SQL Admin Password",
+            "visible": "[steps('databaseSetup').deploySqlDatabase]",
+            "constraints": {
+              "required": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "powerBiSetup",
+        "label": "Power BI Embedded Capacity",
+        "elements": [
+          {
+            "name": "enablePowerBi",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "Enable Power BI Integration",
+            "defaultValue": true
+          },
+          {
+            "name": "powerBiSku",
+            "type": "Microsoft.Common.DropDown",
+            "label": "Power BI Capacity SKU",
+            "defaultValue": "A1",
+            "visible": "[steps('powerBiSetup').enablePowerBi]",
+            "constraints": {
+              "allowedValues": [
+                { "label": "A1 – Entry Level", "value": "A1" },
+                { "label": "A2 – Standard Workload", "value": "A2" },
+                { "label": "A4 – Heavy Usage", "value": "A4" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "identitySettings",
+        "label": "Identity & Admin Settings",
+        "elements": [
+          {
+            "name": "adminEmail",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Administrator Email",
+            "toolTip": "Primary admin account for Reporting poc.",
+            "constraints": {
+              "required": true,
+              "regex": "^[^@]+@[^@]+\\.[^@]+$",
+              "validationMessage": "Enter a valid email address."
+            }
+          },
+          {
+            "name": "enableSampleData",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "Load Sample Dashboards",
+            "defaultValue": false
+          }
+        ]
+      }
+    ],
+    "outputs": {
+      "webAppName": "[basics('webAppName')]",
+      "location": "[location()]",
+      "appServiceSku": "[steps('appServiceSetup').appServiceSku]",
+      "deploySqlDatabase": "[steps('databaseSetup').deploySqlDatabase]",
+      "sqlServerName": "[steps('databaseSetup').sqlServerName]",
+      "sqlDatabaseName": "[steps('databaseSetup').sqlDatabaseName]",
+      "sqlAdminUsername": "[steps('databaseCredentials').sqlAdminUsername]",
+      "sqlAdminPassword": "[steps('databaseCredentials').sqlAdminPassword]",
+      "enablePowerBi": "[steps('powerBiSetup').enablePowerBi]",
+      "powerBiSku": "[steps('powerBiSetup').powerBiSku]",
+      "adminEmail": "[steps('identitySettings').adminEmail]",
+      "enableSampleData": "[steps('identitySettings').enableSampleData]"
+    }
+  }
+}

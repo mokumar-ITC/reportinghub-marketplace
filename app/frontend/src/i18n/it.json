@@ -1,0 +1,10 @@
+{
+  "menu": {
+    "mainMenu": "Menu Principale",
+    "home": "Home",
+    "superAdmin": "Super Amministratore",
+    "manageUsers": "Gestisci utenti",
+    "admin": "Amministratore",
+    "language": "Lingua"
+  }
+}
